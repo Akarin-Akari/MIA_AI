@@ -13,8 +13,13 @@ build/
 memory/*.db
 memory/*.json
 memory/*.md
+memory/*.log
+memory/*.log.*
 memory/conversations/
 memory/notes/
+
+# Local user MCP server configurations (may contain private paths/tokens)
+config/mcp_servers.json
 
 # IDE
 .vscode/
@@ -33,3 +38,6 @@ Thumbs.db
 # Documentation (internal scaffold docs — not for submission)
 docs/
 .tmp/
+
+# Optional release-time bundled CLI binaries (never commit platform binaries to Git)
+vendor/bin/

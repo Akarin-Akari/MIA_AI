@@ -12,7 +12,9 @@ Design Decisions:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, AsyncIterator, Protocol
+
+VALID_REASONING_EFFORTS: tuple[str, ...] = ("off", "low", "medium", "high", "xhigh")
 
 
 @dataclass
@@ -59,6 +61,46 @@ class LLMResponse:
     tool_calls: list[ToolCall] = field(default_factory=list)
     stop_reason: str = "end_turn"  # "end_turn" | "tool_use"
     raw: Any = None
+    thinking: str = ""
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+
+
+@dataclass
+class LLMChunk:
+    """A single incremental event from a streaming LLM call.
+
+    Attributes:
+        type: "thinking" | "content" | "done"
+        delta: Incremental text fragment for thinking/content chunks.
+        response: Final aggregated LLMResponse (populated only when type == "done").
+    """
+
+    type: str  # "thinking" | "content" | "done"
+    delta: str = ""
+    response: LLMResponse | None = None
+
+
+@dataclass
+class AgentEvent:
+    """Structured event yielded by AgentExecutor.run_stream().
+
+    Consumed uniformly by CLI and Web SSE endpoints.
+
+    Event types:
+        - "thinking":    Incremental reasoning text (`delta`)
+        - "content":     Incremental answer text (`delta`)
+        - "tool_call":   Tool invocation started (`data`: name, input, iteration)
+        - "tool_result": Tool invocation completed (`data`: name, ok, preview)
+        - "status":      Phase update such as verifying (`data`: phase)
+        - "revised":     SelfVerifier replaced draft answer (`data`: content, issues)
+        - "done":        Turn finished (`data`: conversation_id, content, revised)
+        - "error":       Graceful error degradation (`data`: message)
+    """
+
+    type: str
+    delta: str = ""
+    data: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -112,4 +154,18 @@ class LLMClient(Protocol):
                 - "none": don't use tools
                 - "<tool_name>": force model to use this specific tool
         """
+        ...
+
+
+class StreamingLLMClient(LLMClient, Protocol):
+    """Optional streaming extension to LLMClient (ISP-compliant)."""
+
+    def chat_stream(
+        self,
+        messages: list[CanonicalMessage],
+        tools: list[ToolSpec] | None = None,
+        system: str | None = None,
+        tool_choice: str | None = None,
+    ) -> AsyncIterator[LLMChunk]:
+        """Stream thinking/content chunks and yield a final 'done' chunk with LLMResponse."""
         ...

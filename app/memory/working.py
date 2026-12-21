@@ -55,6 +55,17 @@ class WorkingMemory:
             return []
         return list(self._conversations[conv_id])
 
+    def has_conversation(self, conv_id: str) -> bool:
+        """Return True if working memory already holds a buffer for conv_id."""
+        return conv_id in self._conversations
+
+    def replace(self, conv_id: str, messages: list[CanonicalMessage]) -> None:
+        """Replace a conversation's working buffer (used by session restore & compaction)."""
+        buf: deque[CanonicalMessage] = deque(maxlen=self._maxlen)
+        for msg in messages:
+            buf.append(msg)
+        self._conversations[conv_id] = buf
+
     def clear(self, conv_id: str | None = None) -> None:
         """Clear messages for a specific conversation or all.
 

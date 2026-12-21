@@ -1,0 +1,9 @@
+# Optional Heavyweight Local Hybrid RAG Dependencies
+# Only required when RAG_ENABLED=true and RETRIEVER_PROVIDER=hybrid.
+# Note: onnxruntime (required by chromadb) currently requires Python <= 3.13/3.14
+# until official cp315 wheels are published.
+#
+# Install with: pip install -r requirements-rag.txt
+
+chromadb>=1.0.0
+sentence-transformers>=3.0.0

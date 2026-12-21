@@ -50,7 +50,7 @@ print(f"[PASS] ReadNotesTool filter works")
 from app.config import Settings
 s = Settings()
 assert s.inject_failure == ""
-assert s.notes_dir == "memory/notes"
+assert s.notes_dir.endswith("memory/notes")
 print("[PASS] Config fields OK")
 
 # Test 8: Factory imports

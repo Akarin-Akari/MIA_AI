@@ -97,7 +97,7 @@ def test_registry_catches_fault_and_returns_error_string():
     registry = ToolRegistry()
     registry.register(WriteNoteTool(inject_failure=True))
 
-    result = asyncio.get_event_loop().run_until_complete(
+    result = asyncio.run(
         registry.execute("write_note", {"title": "x", "content": "y"})
     )
     assert "ERROR" in result, f"Expected ERROR string, got: {result}"
@@ -134,7 +134,7 @@ def test_retry_logic_in_core():
     MAX_TOOL_RETRIES = 2
     result = ""
     for attempt in range(MAX_TOOL_RETRIES + 1):
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             registry.execute("fail_then_succeed", {})
         )
         if "ERROR" not in result:
@@ -156,7 +156,7 @@ def test_retry_exhaustion():
     MAX_TOOL_RETRIES = 2
     result = ""
     for attempt in range(MAX_TOOL_RETRIES + 1):
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             registry.execute("write_note", {"title": "x", "content": "y"})
         )
         if "ERROR" not in result:

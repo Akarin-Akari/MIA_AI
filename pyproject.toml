@@ -1,8 +1,46 @@
 [project]
 name = "personal-ai-agent"
-version = "0.1.0"
+version = "0.2.0"
 description = "Personal AI Agent with Tool Use, Memory & Self-Verification"
 requires-python = ">=3.10"
+
+[project.scripts]
+mia = "app.main:main"
+dependencies = [
+    # Core
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    # LLM SDKs
+    "anthropic>=0.39.0",
+    "openai>=1.50.0",
+    # Async I/O
+    "aiosqlite>=0.20.0",
+    "aiofiles>=24.1.0",
+    # Environment & CLI UI
+    "python-dotenv>=1.0.0",
+    "rich>=13.0.0",
+    # PyTorch (macOS arm64 / MPS)
+    "torch>=2.5.0",
+    "mcp>=2.3.0",
+    "textual>=8.2.8",
+]
+
+[project.optional-dependencies]
+rag = [
+    "chromadb>=1.0.0",
+    "sentence-transformers>=3.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.uv]
+package = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

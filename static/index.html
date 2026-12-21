@@ -243,6 +243,8 @@
             border: 1px solid var(--border);
             clip-path: var(--chamfer);
             color: var(--fg);
+            white-space: normal;
+            min-width: 140px;
         }
 
         .message.agent::before {
@@ -254,6 +256,185 @@
             font-family: var(--font-label);
             font-size: 12px;
             opacity: 0.5;
+        }
+
+        /* ── Chronological Multi-Step Timeline ───────────────── */
+        .turn-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        /* ── Explicit Thinking Panel ─────────────────────────── */
+        .thinking-block {
+            margin: 0;
+            background: rgba(0, 212, 255, 0.04);
+            border: 1px solid rgba(0, 212, 255, 0.28);
+            border-radius: 4px;
+            overflow: visible;
+        }
+
+        .thinking-summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 7px 11px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-label);
+            font-size: 11px;
+            color: var(--accent-tri);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            user-select: none;
+            transition: background var(--transition-fast);
+        }
+
+        .thinking-summary::-webkit-details-marker { display: none; }
+        .thinking-summary:hover { background: rgba(0, 212, 255, 0.08); }
+
+        .thinking-chevron {
+            display: inline-block;
+            transition: transform var(--transition-fast);
+            font-size: 10px;
+        }
+
+        .thinking-block[open] .thinking-chevron {
+            transform: rotate(90deg);
+        }
+
+        .thinking-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-tri);
+            box-shadow: var(--glow-tri);
+            flex-shrink: 0;
+        }
+
+        .thinking-block.streaming .thinking-dot {
+            animation: pulse 1s infinite;
+        }
+
+        .thinking-block:not(.streaming) .thinking-dot {
+            opacity: 0.45;
+            box-shadow: none;
+        }
+
+        .thinking-meta {
+            margin-left: auto;
+            color: var(--fg-muted);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        .thinking-body {
+            padding: 8px 12px 10px;
+            border-top: 1px dashed rgba(0, 212, 255, 0.18);
+            color: rgba(186, 230, 253, 0.78);
+            font-size: 11.5px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .thinking-block.streaming .thinking-body {
+            max-height: 240px;
+        }
+
+        .thinking-body::-webkit-scrollbar { width: 5px; }
+        .thinking-body::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.45); border-radius: 3px; }
+
+        /* ── Tool Activity Chips ─────────────────────────────── */
+        .tool-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .tool-chip {
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border);
+            border-left: 2px solid var(--accent-tri);
+            font-family: var(--font-label);
+            font-size: 11px;
+            color: var(--fg-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .tool-chip-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-chip-name {
+            color: var(--accent-tri);
+            font-weight: 600;
+        }
+
+        .tool-chip-status {
+            margin-left: auto;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .tool-chip-status.running { color: var(--accent-tri); animation: pulse 1s infinite; }
+        .tool-chip-status.ok { color: var(--accent); }
+        .tool-chip-status.err { color: var(--destructive); }
+
+        .tool-chip-preview {
+            font-family: var(--font-body);
+            font-size: 11px;
+            color: rgba(224, 224, 224, 0.55);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ── Streamed Answer Body ────────────────────────────── */
+        .agent-content {
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.65;
+            min-height: 1.4em;
+        }
+
+        .stream-cursor {
+            display: inline-block;
+            width: 7px;
+            height: 13px;
+            margin-left: 2px;
+            vertical-align: -2px;
+            background: var(--accent);
+            box-shadow: var(--glow-sm);
+            animation: blink 0.9s step-end infinite;
+        }
+
+        .revised-badge {
+            margin-top: 8px;
+            display: inline-block;
+            padding: 2px 8px;
+            font-family: var(--font-label);
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent-sec);
+            border: 1px solid rgba(255, 0, 255, 0.35);
+            background: rgba(255, 0, 255, 0.06);
+        }
+
+        .send-btn.streaming {
+            background: var(--destructive);
+            box-shadow: 0 0 8px rgba(255, 51, 102, 0.45);
         }
 
         .message.system {
@@ -473,6 +654,285 @@
             94% { transform: translate(0); }
         }
 
+        /* ── Header Control Bar ──────────────────────────────── */
+        .header-controls {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .effort-group {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(10, 10, 15, 0.75);
+            border: 1px solid var(--border);
+            clip-path: var(--chamfer-sm);
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .effort-label {
+            font-family: var(--font-label);
+            font-size: 9px;
+            color: var(--fg-muted);
+            padding: 0 6px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .effort-btn {
+            background: transparent;
+            border: none;
+            color: var(--fg-muted);
+            font-family: var(--font-label);
+            font-size: 10px;
+            padding: 4px 7px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            transition: all var(--transition-fast);
+        }
+
+        .effort-btn:hover { color: var(--fg); }
+        .effort-btn.active {
+            background: rgba(0, 212, 255, 0.18);
+            color: var(--accent-tri);
+            text-shadow: var(--glow-tri);
+        }
+
+        .perm-btn {
+            background: transparent;
+            border: none;
+            color: var(--fg-muted);
+            font-family: var(--font-label);
+            font-size: 10px;
+            padding: 4px 7px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            transition: all var(--transition-fast);
+        }
+        .perm-btn:hover { color: var(--fg); }
+        .perm-btn.active[data-perm="readonly"] {
+            background: rgba(0, 255, 136, 0.18);
+            color: var(--accent);
+            text-shadow: var(--glow-sm);
+        }
+        .perm-btn.active[data-perm="workspace-write"] {
+            background: rgba(0, 212, 255, 0.18);
+            color: var(--accent-tri);
+            text-shadow: var(--glow-tri);
+        }
+        .perm-btn.active[data-perm="full-audited"] {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        .perm-btn.active[data-perm="unrestricted"] {
+            background: rgba(255, 51, 102, 0.22);
+            color: var(--destructive);
+        }
+
+        .ctx-meter {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 9px;
+            background: rgba(10, 10, 15, 0.75);
+            border: 1px solid var(--border);
+            clip-path: var(--chamfer-sm);
+            font-family: var(--font-label);
+            font-size: 10px;
+            color: var(--fg-muted);
+            cursor: pointer;
+        }
+
+        .ctx-bar-track {
+            width: 56px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .ctx-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 250ms ease, background 250ms ease;
+        }
+
+        .ctx-bar-fill.warn { background: #f59e0b; }
+        .ctx-bar-fill.danger { background: var(--destructive); }
+
+        .hdr-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            clip-path: var(--chamfer-sm);
+            color: var(--fg-muted);
+            font-family: var(--font-label);
+            font-size: 10px;
+            padding: 5px 9px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all var(--transition-fast);
+        }
+
+        .hdr-btn:hover, .hdr-btn.active {
+            color: var(--accent);
+            border-color: var(--accent);
+            box-shadow: var(--glow-sm);
+        }
+
+        /* ── Slide-over Drawer (Sessions / MCP / Skills) ─────── */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 40;
+            display: none;
+        }
+        .drawer-backdrop.open { display: block; }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -460px;
+            width: 440px;
+            max-width: 94vw;
+            height: 100vh;
+            background: rgba(14, 14, 22, 0.94);
+            backdrop-filter: blur(28px);
+            border-left: 1px solid var(--border);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            transition: right var(--transition-normal);
+        }
+        .drawer.open { right: 0; }
+
+        .drawer-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drawer-tabs {
+            display: flex;
+            gap: 6px;
+        }
+
+        .drawer-tab {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg-muted);
+            font-family: var(--font-label);
+            font-size: 10px;
+            padding: 5px 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .drawer-tab.active {
+            border-color: var(--accent-tri);
+            color: var(--accent-tri);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .drawer-close {
+            margin-left: auto;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg-muted);
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-family: var(--font-label);
+        }
+        .drawer-close:hover { color: var(--destructive); border-color: var(--destructive); }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drawer-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            clip-path: var(--chamfer-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .drawer-card.current { border-color: var(--accent); }
+        .drawer-card-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: space-between;
+        }
+        .drawer-card-title {
+            font-size: 12px;
+            color: var(--fg);
+            font-weight: 600;
+            word-break: break-word;
+        }
+        .drawer-card-meta {
+            font-family: var(--font-label);
+            font-size: 10px;
+            color: var(--fg-muted);
+        }
+        .drawer-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.04);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        .drawer-input, .drawer-select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            font-family: var(--font-body);
+            font-size: 11.5px;
+            padding: 7px 9px;
+            outline: none;
+        }
+        .drawer-input:focus, .drawer-select:focus { border-color: var(--accent-tri); }
+
+        .mini-btn {
+            background: rgba(0, 255, 136, 0.12);
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            color: var(--accent);
+            font-family: var(--font-label);
+            font-size: 10px;
+            padding: 4px 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .mini-btn:hover { background: rgba(0, 255, 136, 0.22); }
+        .mini-btn.danger {
+            background: rgba(255, 51, 102, 0.12);
+            border-color: rgba(255, 51, 102, 0.35);
+            color: var(--destructive);
+        }
+        .mini-btn.secondary {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.35);
+            color: var(--accent-tri);
+        }
+
         /* ── Reduced Motion ──────────────────────────────────── */
         @media (prefers-reduced-motion: reduce) {
             .glitch::before, .glitch::after { animation: none; }
@@ -493,16 +953,57 @@
     <div class="header-avatar">M</div>
     <div class="header-info">
         <h1 class="glitch" data-text="MIA">MIA</h1>
-        <p>Personal AI Agent // Terminal v0.1</p>
+        <p id="sessionSubtitle">Personal AI Agent // Terminal v0.2</p>
     </div>
-    <div class="status-indicator">
-        <div class="status-dot" id="statusDot"></div>
-        <span id="statusLabel">INIT</span>
+    <div class="header-controls">
+        <div class="effort-group" title="Thinking Effort (/effort)">
+            <span class="effort-label">EFFORT</span>
+            <button class="effort-btn" data-effort="off" onclick="changeEffort('off')">OFF</button>
+            <button class="effort-btn active" data-effort="low" onclick="changeEffort('low')">LOW</button>
+            <button class="effort-btn" data-effort="high" onclick="changeEffort('high')">HIGH</button>
+            <button class="effort-btn" data-effort="xhigh" onclick="changeEffort('xhigh')">XHIGH</button>
+        </div>
+        <div class="effort-group" title="Sandbox Permission Tier (/perm)">
+            <span class="effort-label">PERM</span>
+            <button class="perm-btn active" data-perm="readonly" onclick="changePermission('readonly')" title="只读沙箱">RO</button>
+            <button class="perm-btn" data-perm="workspace-write" onclick="changePermission('workspace-write')" title="仅工作区写入">WS</button>
+            <button class="perm-btn" data-perm="full-audited" onclick="changePermission('full-audited')" title="全路径写入 + Self-Verifier 事前审查">AUD</button>
+            <button class="perm-btn" data-perm="unrestricted" onclick="changePermission('unrestricted')" title="完全无限制（仅系统提示词约束）">YOLO</button>
+        </div>
+        <div class="ctx-meter" id="ctxMeter" onclick="triggerCompactUI()" title="Context window usage — auto-compacts at 92%. Click to compact now.">
+            <span id="ctxText">CTX 0.0%</span>
+            <div class="ctx-bar-track"><div class="ctx-bar-fill" id="ctxBarFill"></div></div>
+        </div>
+        <button class="hdr-btn" onclick="openDrawer('sessions')">SESSIONS</button>
+        <button class="hdr-btn" onclick="openDrawer('rules')">RULES</button>
+        <button class="hdr-btn" id="styleHdrBtn" onclick="openDrawer('style')">STYLE</button>
+        <button class="hdr-btn" onclick="openDrawer('mcp')">MCP</button>
+        <button class="hdr-btn" onclick="openDrawer('skills')">SKILLS</button>
+        <div class="status-indicator" style="margin-left:4px;">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusLabel">INIT</span>
+        </div>
     </div>
 </div>
 
+<!-- Slide-over Management Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+    <div class="drawer-head">
+        <div class="drawer-tabs">
+            <button class="drawer-tab active" data-tab="sessions" onclick="switchDrawerTab('sessions')">SESSIONS</button>
+            <button class="drawer-tab" data-tab="rules" onclick="switchDrawerTab('rules')">RULES</button>
+            <button class="drawer-tab" data-tab="style" onclick="switchDrawerTab('style')">STYLE</button>
+            <button class="drawer-tab" data-tab="mcp" onclick="switchDrawerTab('mcp')">MCP</button>
+            <button class="drawer-tab" data-tab="skills" onclick="switchDrawerTab('skills')">SKILLS</button>
+        </div>
+        <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+</div>
+
 <div class="chat-area" id="chatArea">
-    <div class="message system">SYSTEM ONLINE — awaiting input...</div>
+    <div class="message system">SYSTEM ONLINE — type /help for slash commands (/effort, /perm, /rules, /style, /compact, /sessions, /resume, /mcp, /skills)</div>
 </div>
 
 <div class="typing" id="typing">
@@ -510,16 +1011,22 @@
 </div>
 
 <div class="quick-actions">
-    <button class="quick-btn" onclick="sendQuick('What\'s the weather in Tokyo?')"><span class="icon">&gt;</span> weather.tokyo</button>
-    <button class="quick-btn" onclick="sendQuick('Save a note: Meeting at 3pm tomorrow')"><span class="icon">&gt;</span> notes.save</button>
-    <button class="quick-btn" onclick="sendQuick('List my notes')"><span class="icon">&gt;</span> notes.list</button>
-    <button class="quick-btn" onclick="sendQuick('My name is Alice and I live in Tokyo')"><span class="icon">&gt;</span> profile.init</button>
+    <button class="quick-btn" onclick="sendQuick('/help')"><span class="icon">/</span>help</button>
+    <button class="quick-btn" onclick="sendQuick('/perm')"><span class="icon">/</span>perm</button>
+    <button class="quick-btn" onclick="sendQuick('/rules')"><span class="icon">/</span>rules</button>
+    <button class="quick-btn" onclick="sendQuick('/style')"><span class="icon">/</span>style</button>
+    <button class="quick-btn" onclick="sendQuick('/context')"><span class="icon">/</span>context</button>
+    <button class="quick-btn" onclick="sendQuick('/compact')"><span class="icon">/</span>compact</button>
+    <button class="quick-btn" onclick="sendQuick('/sessions')"><span class="icon">/</span>sessions</button>
+    <button class="quick-btn" onclick="sendQuick('/resume last')"><span class="icon">/</span>resume last</button>
+    <button class="quick-btn" onclick="sendQuick('/mcp')"><span class="icon">/</span>mcp</button>
+    <button class="quick-btn" onclick="sendQuick('/skills')"><span class="icon">/</span>skills</button>
 </div>
 
 <div class="input-area">
     <div class="input-wrapper">
         <span class="input-prefix">&gt;</span>
-        <textarea id="userInput" placeholder="enter command..." rows="1"
+        <textarea id="userInput" placeholder="enter message or /command..." rows="1"
                   onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
     </div>
     <button class="send-btn" id="sendBtn" onclick="sendMessage()">
@@ -530,6 +1037,7 @@
 <script>
     const API_BASE = window.location.origin;
     let conversationId = crypto.randomUUID ? crypto.randomUUID() : 'web-' + Date.now();
+    let activeAbortController = null;
 
     const chatArea = document.getElementById('chatArea');
     const userInput = document.getElementById('userInput');
@@ -538,22 +1046,54 @@
     const statusDot = document.getElementById('statusDot');
     const statusLabel = document.getElementById('statusLabel');
 
+    const SEND_ICON_SVG = '<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13"/></svg>';
+    const STOP_ICON_SVG = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="currentColor" stroke="none"/></svg>';
+
+    function isNearBottom() {
+        return (chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight) < 90;
+    }
+
+    function scrollIfPinned() {
+        if (isNearBottom()) {
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    }
+
     function addMessage(content, role) {
         const div = document.createElement('div');
         div.className = `message ${role}`;
         div.textContent = content;
         chatArea.appendChild(div);
         chatArea.scrollTop = chatArea.scrollHeight;
+        return div;
     }
 
-    function setTyping(show) {
+    function setTyping(show, label = 'processing') {
         typing.classList.toggle('active', show);
-        if (show) chatArea.scrollTop = chatArea.scrollHeight;
+        if (show) {
+            typing.innerHTML = '';
+            typing.appendChild(document.createTextNode(label));
+            const cur = document.createElement('span');
+            cur.className = 'cursor';
+            typing.appendChild(cur);
+            scrollIfPinned();
+        }
     }
 
-    function setDisabled(disabled) {
-        sendBtn.disabled = disabled;
-        userInput.disabled = disabled;
+    function setStreamingUI(streaming) {
+        userInput.disabled = streaming;
+        sendBtn.classList.toggle('streaming', streaming);
+        sendBtn.innerHTML = streaming ? STOP_ICON_SVG : SEND_ICON_SVG;
+        sendBtn.title = streaming ? 'Stop generation' : 'Send message';
+        if (streaming) {
+            statusDot.style.background = 'var(--accent-tri)';
+            statusDot.style.boxShadow = 'var(--glow-tri)';
+            statusLabel.textContent = 'STREAMING';
+        } else {
+            statusDot.style.background = 'var(--accent)';
+            statusDot.style.boxShadow = 'var(--glow-sm)';
+            statusLabel.textContent = 'ONLINE';
+        }
     }
 
     function autoResize(el) {
@@ -569,62 +1109,1022 @@
     }
 
     function sendQuick(text) {
+        if (activeAbortController) return;
         userInput.value = text;
         sendMessage();
     }
 
+    function createAgentStreamBubble() {
+        const bubble = document.createElement('div');
+        bubble.className = 'message agent';
+
+        // Chronological ReAct timeline: Step 1 Thinking -> Step 1 Tool(s) -> Step 2 Thinking -> ...
+        const timeline = document.createElement('div');
+        timeline.className = 'turn-timeline';
+        timeline.style.display = 'none';
+
+        // Main answer area with live cursor
+        const contentWrap = document.createElement('div');
+        contentWrap.className = 'agent-content';
+        const contentText = document.createTextNode('');
+        const cursor = document.createElement('span');
+        cursor.className = 'stream-cursor';
+        contentWrap.append(contentText, cursor);
+
+        bubble.append(timeline, contentWrap);
+        chatArea.appendChild(bubble);
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        const thinkingSteps = [];
+        let activeThinking = null;
+        const runningTools = []; // [{ toolCallId, name, chip, statusEl }]
+
+        function formatElapsed(ms) {
+            return `${(ms / 1000).toFixed(1)}s`;
+        }
+
+        function createThinkingStep(step) {
+            timeline.style.display = 'flex';
+            const details = document.createElement('details');
+            details.className = 'thinking-block streaming';
+            details.open = true;
+
+            const summary = document.createElement('summary');
+            summary.className = 'thinking-summary';
+
+            const chevron = document.createElement('span');
+            chevron.className = 'thinking-chevron';
+            chevron.textContent = '▸';
+
+            const dot = document.createElement('span');
+            dot.className = 'thinking-dot';
+
+            const titleSpan = document.createElement('span');
+            const stepLabel = (step > 1 || thinkingSteps.length > 0) ? `STEP ${step} THINKING` : 'THINKING';
+            titleSpan.textContent = stepLabel;
+
+            const metaSpan = document.createElement('span');
+            metaSpan.className = 'thinking-meta';
+            metaSpan.textContent = '0.0s';
+
+            summary.append(chevron, dot, titleSpan, metaSpan);
+
+            const body = document.createElement('div');
+            body.className = 'thinking-body';
+
+            details.append(summary, body);
+            timeline.appendChild(details);
+
+            const st = {
+                step,
+                details,
+                titleSpan,
+                metaSpan,
+                body,
+                startedAt: performance.now(),
+                elapsedMs: 0,
+                active: true,
+                userToggled: false,
+                timer: null,
+            };
+
+            summary.addEventListener('click', () => {
+                st.userToggled = true;
+            });
+
+            st.timer = setInterval(() => {
+                if (!st.active) return;
+                const elapsed = st.elapsedMs + (performance.now() - st.startedAt);
+                st.metaSpan.textContent = `${formatElapsed(elapsed)} · ${st.body.textContent.length.toLocaleString()} chars`;
+            }, 100);
+
+            thinkingSteps.push(st);
+            return st;
+        }
+
+        function stopActiveThinking(autoCollapse) {
+            const st = activeThinking;
+            if (!st) return;
+            if (st.active) {
+                st.elapsedMs += performance.now() - st.startedAt;
+                st.active = false;
+                if (st.timer) {
+                    clearInterval(st.timer);
+                    st.timer = null;
+                }
+            }
+            st.details.classList.remove('streaming');
+            const stepLabel = (st.step > 1 || thinkingSteps.length > 1) ? `STEP ${st.step} THOUGHT` : 'THOUGHT';
+            st.titleSpan.textContent = stepLabel;
+            st.metaSpan.textContent = `${formatElapsed(st.elapsedMs)} · ${st.body.textContent.length.toLocaleString()} chars`;
+            if (autoCollapse && !st.userToggled) {
+                st.details.open = false;
+            }
+            activeThinking = null;
+        }
+
+        return {
+            appendThinking(delta, step = 1) {
+                if (activeThinking && activeThinking.step !== step) {
+                    stopActiveThinking(true);
+                }
+                if (!activeThinking) {
+                    activeThinking = createThinkingStep(step);
+                }
+                activeThinking.body.textContent += delta;
+                activeThinking.body.scrollTop = activeThinking.body.scrollHeight;
+                scrollIfPinned();
+            },
+            addToolCall(name, input, toolCallId = '') {
+                stopActiveThinking(true);
+                timeline.style.display = 'flex';
+
+                const chip = document.createElement('div');
+                chip.className = 'tool-chip';
+
+                const head = document.createElement('div');
+                head.className = 'tool-chip-head';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'tool-chip-name';
+                nameEl.textContent = `⚙ ${name}`;
+
+                const statusEl = document.createElement('span');
+                statusEl.className = 'tool-chip-status running';
+                statusEl.textContent = 'RUNNING';
+
+                head.append(nameEl, statusEl);
+                chip.appendChild(head);
+
+                const argsPreview = input ? JSON.stringify(input) : '';
+                if (argsPreview && argsPreview !== '{}') {
+                    const previewEl = document.createElement('div');
+                    previewEl.className = 'tool-chip-preview';
+                    previewEl.textContent = argsPreview.length > 220 ? `${argsPreview.slice(0, 217)}...` : argsPreview;
+                    chip.appendChild(previewEl);
+                }
+
+                timeline.appendChild(chip);
+                runningTools.push({ toolCallId, name, chip, statusEl });
+                scrollIfPinned();
+            },
+            finishToolResult(ok, preview, name = '', toolCallId = '') {
+                if (runningTools.length === 0) return;
+                let idx = -1;
+                if (toolCallId) {
+                    idx = runningTools.findIndex((item) => item.toolCallId === toolCallId);
+                }
+                if (idx < 0 && name) {
+                    idx = runningTools.findIndex((item) => item.name === name);
+                }
+                if (idx < 0) idx = 0;
+
+                const target = runningTools.splice(idx, 1)[0];
+                target.statusEl.className = `tool-chip-status ${ok ? 'ok' : 'err'}`;
+                target.statusEl.textContent = ok ? 'OK' : 'ERR';
+                if (preview) {
+                    const resEl = document.createElement('div');
+                    resEl.className = 'tool-chip-preview';
+                    resEl.textContent = `↳ ${preview}`;
+                    target.chip.appendChild(resEl);
+                }
+                scrollIfPinned();
+            },
+            appendContent(delta) {
+                stopActiveThinking(true);
+                contentText.nodeValue += delta;
+                scrollIfPinned();
+            },
+            setRevised(finalText) {
+                stopActiveThinking(true);
+                contentText.nodeValue = finalText;
+                if (!bubble.querySelector('.revised-badge')) {
+                    const badge = document.createElement('div');
+                    badge.className = 'revised-badge';
+                    badge.textContent = 'SELF-VERIFIER // REVISED';
+                    bubble.appendChild(badge);
+                }
+                scrollIfPinned();
+            },
+            finish(finalText) {
+                stopActiveThinking(true);
+                if (!contentText.nodeValue && finalText) {
+                    contentText.nodeValue = finalText;
+                }
+                cursor.remove();
+                scrollIfPinned();
+            },
+        };
+    }
+
     async function sendMessage() {
+        // Clicking the button while streaming aborts the in-flight request
+        if (activeAbortController) {
+            activeAbortController.abort();
+            return;
+        }
+
         const msg = userInput.value.trim();
         if (!msg) return;
 
         addMessage(msg, 'user');
         userInput.value = '';
         userInput.style.height = 'auto';
-        setDisabled(true);
-        setTyping(true);
+
+        activeAbortController = new AbortController();
+        setStreamingUI(true);
+        setTyping(true, 'connecting');
+
+        let bubble = null;
+        let sawError = false;
 
         try {
-            const resp = await fetch(`${API_BASE}/chat`, {
+            const resp = await fetch(`${API_BASE}/chat/stream`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'text/event-stream',
+                },
                 body: JSON.stringify({
                     message: msg,
                     conversation_id: conversationId,
                 }),
+                signal: activeAbortController.signal,
             });
 
-            if (!resp.ok) {
+            if (!resp.ok || !resp.body) {
                 const err = await resp.text();
                 throw new Error(`HTTP ${resp.status}: ${err}`);
             }
 
-            const data = await resp.json();
-            addMessage(data.response || data.content || JSON.stringify(data), 'agent');
-        } catch (err) {
-            addMessage(`ERR :: ${err.message}`, 'system');
-            statusDot.style.background = 'var(--destructive)';
-            statusDot.style.boxShadow = '0 0 5px var(--destructive)';
-            statusLabel.textContent = 'ERR';
-        } finally {
             setTyping(false);
-            setDisabled(false);
+            bubble = createAgentStreamBubble();
+
+            const reader = resp.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+
+            const handleSseEvent = (rawFrame) => {
+                const lines = rawFrame.split(/\r?\n/);
+                let dataLines = [];
+                for (const line of lines) {
+                    if (line.startsWith('data:')) {
+                        dataLines.push(line.slice(5).trimStart());
+                    }
+                }
+                if (dataLines.length === 0) return;
+
+                let payload;
+                try {
+                    payload = JSON.parse(dataLines.join('\n'));
+                } catch {
+                    return;
+                }
+
+                switch (payload.type) {
+                    case 'meta':
+                        if (payload.conversation_id) setActiveSessionId(payload.conversation_id);
+                        break;
+                    case 'command':
+                        if (payload.conversation_id) setActiveSessionId(payload.conversation_id);
+                        bubble.finish(payload.message || '');
+                        if (payload.action === 'effort_changed' && payload.data && payload.data.effort) {
+                            renderEffortButtons(payload.data.effort);
+                        }
+                        if (payload.action === 'permission_changed' && payload.data && payload.data.permission_mode) {
+                            renderPermButtons(payload.data.permission_mode);
+                        }
+                        if (payload.action === 'style_changed' && payload.data && payload.data.style) {
+                            renderStyleBadge(payload.data.style.key || payload.data.style);
+                        }
+                        if (payload.data && payload.data.context) {
+                            renderContextMeter(payload.data.context);
+                        }
+                        if (payload.action === 'switch_session' && payload.data) {
+                            hydrateChatFromSession(payload.conversation_id, payload.data.session, payload.data.messages || [], payload.message || '');
+                        }
+                        break;
+                    case 'thinking':
+                        bubble.appendThinking(payload.delta || '', payload.iteration || 1);
+                        break;
+                    case 'tool_call':
+                        bubble.addToolCall(payload.name || 'tool', payload.input, payload.tool_call_id || '');
+                        break;
+                    case 'tool_result':
+                        bubble.finishToolResult(payload.ok !== false, payload.preview || '', payload.name || '', payload.tool_call_id || '');
+                        break;
+                    case 'content':
+                        bubble.appendContent(payload.delta || '');
+                        break;
+                    case 'status':
+                        if (payload.phase === 'recalling_memory') {
+                            statusLabel.textContent = 'RECALLING MEM';
+                        } else if (payload.phase === 'verifying') {
+                            statusLabel.textContent = 'VERIFYING';
+                        } else if (payload.phase === 'compacting') {
+                            statusLabel.textContent = 'COMPACTING';
+                            addMessage(`AUTO-COMPACT :: context reached ${payload.percent || 92}% — summarizing older turns...`, 'system');
+                        } else if (payload.phase === 'continuing') {
+                            const cIdx = payload.continuation || 1;
+                            const cMax = payload.max_continuations || 3;
+                            statusLabel.textContent = `AUTO-CONT ${cIdx}/${cMax}`;
+                            addMessage(`AUTO-CONTINUE :: step ${payload.step || 0} reached — continuing segment ${cIdx}/${cMax}...`, 'system');
+                        }
+                        break;
+                    case 'compact':
+                        if (payload.compacted) {
+                            addMessage(`COMPACTED :: ${payload.before_tokens} → ${payload.after_tokens} tokens (${payload.before_messages} → ${payload.after_messages} hot msgs)`, 'system');
+                        }
+                        break;
+                    case 'revised':
+                        bubble.setRevised(payload.content || '');
+                        break;
+                    case 'error':
+                        sawError = true;
+                        addMessage(`ERR :: ${payload.message || 'Unknown error'}`, 'system');
+                        break;
+                    case 'done':
+                        if (payload.conversation_id) setActiveSessionId(payload.conversation_id);
+                        if (payload.effort) renderEffortButtons(payload.effort);
+                        if (payload.permission_mode) renderPermButtons(payload.permission_mode);
+                        if (payload.output_style) renderStyleBadge(payload.output_style);
+                        if (payload.context) renderContextMeter(payload.context);
+                        if (!payload.is_command) {
+                            bubble.finish(payload.content || '');
+                        }
+                        break;
+                }
+            };
+
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+
+                const frames = buffer.split(/\r?\n\r?\n/);
+                buffer = frames.pop() || '';
+                for (const frame of frames) {
+                    if (frame.trim()) handleSseEvent(frame);
+                }
+            }
+            if (buffer.trim()) {
+                handleSseEvent(buffer);
+            }
+            bubble.finish('');
+        } catch (err) {
+            if (err.name === 'AbortError') {
+                if (bubble) bubble.finish('');
+                addMessage('STREAM ABORTED BY USER', 'system');
+            } else {
+                sawError = true;
+                if (bubble) bubble.finish('');
+                addMessage(`ERR :: ${err.message}`, 'system');
+                statusDot.style.background = 'var(--destructive)';
+                statusDot.style.boxShadow = '0 0 5px var(--destructive)';
+                statusLabel.textContent = 'ERR';
+            }
+        } finally {
+            activeAbortController = null;
+            setTyping(false);
+            setStreamingUI(false);
+            if (sawError) {
+                statusDot.style.background = 'var(--destructive)';
+                statusDot.style.boxShadow = '0 0 5px var(--destructive)';
+                statusLabel.textContent = 'ERR';
+            }
+            refreshContextMeter();
             userInput.focus();
         }
     }
 
-    // Health check
+    // ── Effort, Context Meter, Sessions, MCP & Skills Controls ──
+    const sessionSubtitle = document.getElementById('sessionSubtitle');
+    const ctxText = document.getElementById('ctxText');
+    const ctxBarFill = document.getElementById('ctxBarFill');
+    const ctxMeter = document.getElementById('ctxMeter');
+    const drawer = document.getElementById('drawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const drawerBody = document.getElementById('drawerBody');
+    let activeDrawerTab = 'sessions';
+
+    function setActiveSessionId(id) {
+        if (!id) return;
+        conversationId = id;
+        try { localStorage.setItem('mia_last_conv_id', id); } catch {}
+        sessionSubtitle.textContent = `Session ${id.slice(0, 8)} // Terminal v0.2`;
+    }
+
+    function renderEffortButtons(effort) {
+        document.querySelectorAll('.effort-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.effort === effort);
+        });
+    }
+
+    function renderPermButtons(mode) {
+        document.querySelectorAll('.perm-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.perm === mode);
+        });
+    }
+
+    function renderStyleBadge(styleKey) {
+        const btn = document.getElementById('styleHdrBtn');
+        if (btn && styleKey) {
+            btn.textContent = `STYLE:${String(styleKey).toUpperCase()}`;
+        }
+    }
+
+    async function changePermission(mode) {
+        try {
+            const r = await fetch(`${API_BASE}/permission`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode }),
+            });
+            if (!r.ok) throw new Error(await r.text());
+            const d = await r.json();
+            renderPermButtons(d.mode);
+            addMessage(`PERM :: sandbox permission switched to ${d.mode.toUpperCase()}`, 'system');
+        } catch (e) {
+            addMessage(`ERR :: permission switch failed: ${e.message}`, 'system');
+        }
+    }
+
+    function renderContextMeter(ctx) {
+        if (!ctx) return;
+        const pct = Number(ctx.percent || 0);
+        ctxText.textContent = `CTX ${pct.toFixed(1)}%`;
+        ctxBarFill.style.width = `${Math.min(100, pct)}%`;
+        ctxBarFill.classList.remove('warn', 'danger');
+        if (pct >= 90) ctxBarFill.classList.add('danger');
+        else if (pct >= 75) ctxBarFill.classList.add('warn');
+        ctxMeter.title = `Context: ${(ctx.used_tokens || 0).toLocaleString()} / ${(ctx.max_tokens || 131072).toLocaleString()} tokens (${pct.toFixed(1)}%). Auto-compacts at ${ctx.threshold_percent || 92}%. Click to compact now.`;
+    }
+
+    async function refreshContextMeter() {
+        try {
+            const r = await fetch(`${API_BASE}/context/${encodeURIComponent(conversationId)}`);
+            if (r.ok) renderContextMeter(await r.json());
+        } catch {}
+    }
+
+    async function changeEffort(level) {
+        try {
+            const r = await fetch(`${API_BASE}/effort`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ effort: level, conversation_id: conversationId }),
+            });
+            if (!r.ok) throw new Error(await r.text());
+            const d = await r.json();
+            renderEffortButtons(d.effort);
+            addMessage(`EFFORT :: thinking effort set to ${d.effort.toUpperCase()}`, 'system');
+        } catch (e) {
+            addMessage(`ERR :: effort switch failed: ${e.message}`, 'system');
+        }
+    }
+
+    async function triggerCompactUI() {
+        if (activeAbortController) return;
+        addMessage('COMPACT :: summarizing older context...', 'system');
+        try {
+            const r = await fetch(`${API_BASE}/compact`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ conversation_id: conversationId, focus: '' }),
+            });
+            if (!r.ok) throw new Error(await r.text());
+            const d = await r.json();
+            if (d.context) renderContextMeter(d.context);
+            if (d.compact && d.compact.compacted) {
+                addMessage(`COMPACTED :: ${d.compact.before_tokens} → ${d.compact.after_tokens} tokens (${d.compact.before_messages} → ${d.compact.after_messages} msgs)`, 'system');
+            } else {
+                addMessage(`COMPACT :: ${(d.compact && d.compact.reason) || 'skipped'}`, 'system');
+            }
+        } catch (e) {
+            addMessage(`ERR :: compact failed: ${e.message}`, 'system');
+        }
+    }
+
+    function hydrateChatFromSession(newId, session, messages, bannerMsg) {
+        setActiveSessionId(newId);
+        chatArea.innerHTML = '';
+        const title = (session && session.title) ? session.title : 'Untitled Session';
+        addMessage(`SESSION :: ${newId.slice(0, 8)} — ${title}`, 'system');
+        if (session && session.summary) {
+            addMessage(`COMPACTED CHECKPOINT :: ${session.summary}`, 'system');
+        }
+        for (const m of (messages || [])) {
+            addMessage(m.content || '', m.role === 'user' ? 'user' : 'agent');
+        }
+        if (bannerMsg && (!messages || messages.length === 0)) {
+            addMessage(bannerMsg, 'system');
+        }
+    }
+
+    function openDrawer(tab) {
+        drawer.classList.add('open');
+        drawerBackdrop.classList.add('open');
+        switchDrawerTab(tab || activeDrawerTab);
+    }
+
+    function closeDrawer() {
+        drawer.classList.remove('open');
+        drawerBackdrop.classList.remove('open');
+    }
+
+    function switchDrawerTab(tab) {
+        activeDrawerTab = tab;
+        document.querySelectorAll('.drawer-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        if (tab === 'sessions') renderSessionsDrawer();
+        else if (tab === 'rules') renderRulesDrawer();
+        else if (tab === 'style') renderStylesDrawer();
+        else if (tab === 'mcp') renderMcpDrawer();
+        else if (tab === 'skills') renderSkillsDrawer();
+    }
+
+    async function renderSessionsDrawer() {
+        drawerBody.innerHTML = '';
+        const topRow = document.createElement('div');
+        topRow.className = 'drawer-card-row';
+        const newBtn = document.createElement('button');
+        newBtn.className = 'mini-btn';
+        newBtn.textContent = '+ NEW SESSION';
+        newBtn.onclick = async () => {
+            const r = await fetch(`${API_BASE}/sessions/new`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: '' }),
+            });
+            if (r.ok) {
+                const d = await r.json();
+                hydrateChatFromSession(d.session.id, d.session, [], 'Started a fresh session.');
+                if (d.context) renderContextMeter(d.context);
+                renderSessionsDrawer();
+            }
+        };
+        const refreshBtn = document.createElement('button');
+        refreshBtn.className = 'mini-btn secondary';
+        refreshBtn.textContent = 'REFRESH';
+        refreshBtn.onclick = () => renderSessionsDrawer();
+        topRow.append(newBtn, refreshBtn);
+        drawerBody.appendChild(topRow);
+
+        try {
+            const r = await fetch(`${API_BASE}/sessions?limit=30`);
+            const d = await r.json();
+            const list = d.sessions || [];
+            if (list.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'drawer-card-meta';
+                empty.textContent = 'No saved sessions yet.';
+                drawerBody.appendChild(empty);
+                return;
+            }
+            for (const s of list) {
+                const card = document.createElement('div');
+                card.className = 'drawer-card' + (s.id === conversationId ? ' current' : '');
+
+                const row = document.createElement('div');
+                row.className = 'drawer-card-row';
+                const title = document.createElement('div');
+                title.className = 'drawer-card-title';
+                title.textContent = s.title || `(session ${s.id.slice(0, 8)})`;
+                const resumeBtn = document.createElement('button');
+                resumeBtn.className = 'mini-btn secondary';
+                resumeBtn.textContent = s.id === conversationId ? 'ACTIVE' : 'RESUME';
+                resumeBtn.onclick = async () => {
+                    const res = await fetch(`${API_BASE}/sessions/${encodeURIComponent(s.id)}/resume`, { method: 'POST' });
+                    if (res.ok) {
+                        const rd = await res.json();
+                        hydrateChatFromSession(rd.session.id, rd.session, rd.messages, '');
+                        if (rd.effort) renderEffortButtons(rd.effort);
+                        if (rd.context) renderContextMeter(rd.context);
+                        closeDrawer();
+                    }
+                };
+                row.append(title, resumeBtn);
+
+                const meta = document.createElement('div');
+                meta.className = 'drawer-card-meta';
+                const ts = (s.updated_at || '').slice(0, 19).replace('T', ' ');
+                meta.textContent = `${s.id.slice(0, 8)} · ${s.message_count || 0} msgs${s.summary ? ' · COMPACTED' : ''} · ${ts}`;
+                card.append(row, meta);
+                drawerBody.appendChild(card);
+            }
+        } catch (e) {
+            const err = document.createElement('div');
+            err.className = 'drawer-card-meta';
+            err.textContent = `Failed to load sessions: ${e.message}`;
+            drawerBody.appendChild(err);
+        }
+    }
+
+    async function renderMcpDrawer() {
+        drawerBody.innerHTML = '';
+
+        // Add MCP form
+        const form = document.createElement('div');
+        form.className = 'drawer-form';
+        const nameIn = document.createElement('input');
+        nameIn.className = 'drawer-input';
+        nameIn.placeholder = 'Server name (e.g. filesystem)';
+        const transSel = document.createElement('select');
+        transSel.className = 'drawer-select';
+        for (const [val, label] of [['stdio', 'stdio (local command)'], ['streamable_http', 'streamable_http (URL)'], ['sse', 'sse (URL)']]) {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = label;
+            transSel.appendChild(opt);
+        }
+        const targetIn = document.createElement('input');
+        targetIn.className = 'drawer-input';
+        targetIn.placeholder = 'Command + args (e.g. npx -y @modelcontextprotocol/server-memory) or URL';
+
+        const btnRow = document.createElement('div');
+        btnRow.className = 'drawer-card-row';
+        const addBtn = document.createElement('button');
+        addBtn.className = 'mini-btn';
+        addBtn.textContent = '+ INSTALL MCP';
+        addBtn.onclick = async () => {
+            const name = nameIn.value.trim();
+            const raw = targetIn.value.trim();
+            const transport = transSel.value;
+            if (!name || !raw) return;
+            const body = { name, transport };
+            if (transport === 'stdio') {
+                const parts = raw.split(/\s+/);
+                body.command = parts[0];
+                body.args = parts.slice(1);
+            } else {
+                body.url = raw;
+            }
+            addBtn.disabled = true;
+            addBtn.textContent = 'CONNECTING...';
+            try {
+                const r = await fetch(`${API_BASE}/mcp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                });
+                const d = await r.json();
+                addMessage(`MCP :: ${name} -> ${(d.server && d.server.status) || 'saved'}`, 'system');
+                renderMcpDrawer();
+            } catch (e) {
+                addMessage(`ERR :: MCP install failed: ${e.message}`, 'system');
+                addBtn.disabled = false;
+                addBtn.textContent = '+ INSTALL MCP';
+            }
+        };
+        const reloadBtn = document.createElement('button');
+        reloadBtn.className = 'mini-btn secondary';
+        reloadBtn.textContent = 'RELOAD ALL';
+        reloadBtn.onclick = async () => {
+            await fetch(`${API_BASE}/mcp/reload`, { method: 'POST' });
+            renderMcpDrawer();
+        };
+        btnRow.append(addBtn, reloadBtn);
+        form.append(nameIn, transSel, targetIn, btnRow);
+        drawerBody.appendChild(form);
+
+        try {
+            const r = await fetch(`${API_BASE}/mcp`);
+            const d = await r.json();
+            const servers = Object.values(d.servers || {});
+            if (servers.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'drawer-card-meta';
+                empty.textContent = 'No MCP servers configured. Add one above or via /mcp add.';
+                drawerBody.appendChild(empty);
+                return;
+            }
+            for (const s of servers) {
+                const card = document.createElement('div');
+                card.className = 'drawer-card';
+                const row = document.createElement('div');
+                row.className = 'drawer-card-row';
+                const title = document.createElement('div');
+                title.className = 'drawer-card-title';
+                title.textContent = `${s.name} [${String(s.status || '').toUpperCase()}]`;
+                const actions = document.createElement('div');
+                actions.style.display = 'flex';
+                actions.style.gap = '6px';
+                const toggleBtn = document.createElement('button');
+                toggleBtn.className = s.enabled ? 'mini-btn' : 'mini-btn secondary';
+                toggleBtn.textContent = s.enabled ? 'ON' : 'OFF';
+                toggleBtn.onclick = async () => {
+                    toggleBtn.disabled = true;
+                    toggleBtn.textContent = '...';
+                    await fetch(`${API_BASE}/mcp/${encodeURIComponent(s.name)}/toggle`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ enabled: !s.enabled }),
+                    });
+                    renderMcpDrawer();
+                };
+                const delBtn = document.createElement('button');
+                delBtn.className = 'mini-btn danger';
+                delBtn.textContent = 'REMOVE';
+                delBtn.onclick = async () => {
+                    await fetch(`${API_BASE}/mcp/${encodeURIComponent(s.name)}`, { method: 'DELETE' });
+                    renderMcpDrawer();
+                };
+                actions.append(toggleBtn, delBtn);
+                row.append(title, actions);
+
+                const meta = document.createElement('div');
+                meta.className = 'drawer-card-meta';
+                const ep = s.transport === 'stdio' ? `${s.command} ${(s.args || []).join(' ')}` : s.url;
+                meta.textContent = `${s.transport} · ${s.tool_count || 0} tools · ${ep}`;
+                card.append(row, meta);
+                if (s.error) {
+                    const errEl = document.createElement('div');
+                    errEl.className = 'drawer-card-meta';
+                    errEl.style.color = 'var(--destructive)';
+                    errEl.textContent = `ERR: ${s.error}`;
+                    card.appendChild(errEl);
+                }
+                drawerBody.appendChild(card);
+            }
+        } catch (e) {
+            const err = document.createElement('div');
+            err.className = 'drawer-card-meta';
+            err.textContent = `Failed to load MCP servers: ${e.message}`;
+            drawerBody.appendChild(err);
+        }
+    }
+
+    async function renderSkillsDrawer() {
+        drawerBody.innerHTML = '';
+
+        const form = document.createElement('div');
+        form.className = 'drawer-form';
+        const srcIn = document.createElement('input');
+        srcIn.className = 'drawer-input';
+        srcIn.placeholder = 'Local skill dir / SKILL.md / GitHub owner/repo or URL';
+        const installBtn = document.createElement('button');
+        installBtn.className = 'mini-btn';
+        installBtn.textContent = '+ INSTALL SKILL';
+        installBtn.onclick = async () => {
+            const source = srcIn.value.trim();
+            if (!source) return;
+            installBtn.disabled = true;
+            installBtn.textContent = 'INSTALLING...';
+            try {
+                const r = await fetch(`${API_BASE}/skills/install`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ source }),
+                });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.detail || 'Install failed');
+                addMessage(`SKILL INSTALLED :: ${d.skill.name}`, 'system');
+                renderSkillsDrawer();
+            } catch (e) {
+                addMessage(`ERR :: skill install failed: ${e.message}`, 'system');
+                installBtn.disabled = false;
+                installBtn.textContent = '+ INSTALL SKILL';
+            }
+        };
+        form.append(srcIn, installBtn);
+        drawerBody.appendChild(form);
+
+        try {
+            const r = await fetch(`${API_BASE}/skills`);
+            const d = await r.json();
+            const skills = d.skills || [];
+            if (skills.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'drawer-card-meta';
+                empty.textContent = 'No skills installed yet. Add a local SKILL.md directory or URL above.';
+                drawerBody.appendChild(empty);
+                return;
+            }
+            for (const sk of skills) {
+                const card = document.createElement('div');
+                card.className = 'drawer-card';
+                const row = document.createElement('div');
+                row.className = 'drawer-card-row';
+                const title = document.createElement('div');
+                title.className = 'drawer-card-title';
+                title.textContent = sk.name;
+                const actions = document.createElement('div');
+                actions.style.display = 'flex';
+                actions.style.gap = '6px';
+
+                const toggleBtn = document.createElement('button');
+                toggleBtn.className = sk.enabled ? 'mini-btn' : 'mini-btn secondary';
+                toggleBtn.textContent = sk.enabled ? 'ON' : 'OFF';
+                toggleBtn.onclick = async () => {
+                    await fetch(`${API_BASE}/skills/${encodeURIComponent(sk.name)}/toggle`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ enabled: !sk.enabled }),
+                    });
+                    renderSkillsDrawer();
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'mini-btn danger';
+                delBtn.textContent = 'DEL';
+                delBtn.onclick = async () => {
+                    await fetch(`${API_BASE}/skills/${encodeURIComponent(sk.name)}`, { method: 'DELETE' });
+                    renderSkillsDrawer();
+                };
+                actions.append(toggleBtn, delBtn);
+                row.append(title, actions);
+
+                const desc = document.createElement('div');
+                desc.className = 'drawer-card-meta';
+                desc.textContent = sk.description || '';
+                card.append(row, desc);
+                drawerBody.appendChild(card);
+            }
+        } catch (e) {
+            const err = document.createElement('div');
+            err.className = 'drawer-card-meta';
+            err.textContent = `Failed to load skills: ${e.message}`;
+            drawerBody.appendChild(err);
+        }
+    }
+
+    async function renderRulesDrawer() {
+        drawerBody.innerHTML = '';
+
+        const form = document.createElement('div');
+        form.className = 'drawer-form';
+        const nameIn = document.createElement('input');
+        nameIn.className = 'drawer-input';
+        nameIn.placeholder = 'Rule name (e.g. 03-python-style)';
+        const descIn = document.createElement('input');
+        descIn.className = 'drawer-input';
+        descIn.placeholder = 'Short description (optional)';
+        const contentIn = document.createElement('textarea');
+        contentIn.className = 'drawer-input';
+        contentIn.rows = 3;
+        contentIn.placeholder = 'Rule markdown instructions...';
+        const addBtn = document.createElement('button');
+        addBtn.className = 'mini-btn';
+        addBtn.textContent = '+ ADD RULE';
+        addBtn.onclick = async () => {
+            const name = nameIn.value.trim();
+            const content = contentIn.value.trim();
+            const description = descIn.value.trim();
+            if (!name || !content) return;
+            addBtn.disabled = true;
+            try {
+                const r = await fetch(`${API_BASE}/rules`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, content, description }),
+                });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.detail || 'Add rule failed');
+                addMessage(`RULE ADDED :: ${d.rule.name}`, 'system');
+                renderRulesDrawer();
+            } catch (e) {
+                addMessage(`ERR :: rule add failed: ${e.message}`, 'system');
+                addBtn.disabled = false;
+            }
+        };
+        form.append(nameIn, descIn, contentIn, addBtn);
+        drawerBody.appendChild(form);
+
+        try {
+            const r = await fetch(`${API_BASE}/rules`);
+            const d = await r.json();
+            const rules = d.rules || [];
+            if (rules.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'drawer-card-meta';
+                empty.textContent = 'No rules under rules/*.md yet.';
+                drawerBody.appendChild(empty);
+                return;
+            }
+            for (const rule of rules) {
+                const card = document.createElement('div');
+                card.className = 'drawer-card' + (rule.enabled ? ' current' : '');
+                const row = document.createElement('div');
+                row.className = 'drawer-card-row';
+                const title = document.createElement('div');
+                title.className = 'drawer-card-title';
+                title.textContent = rule.name;
+                const actions = document.createElement('div');
+                actions.style.display = 'flex';
+                actions.style.gap = '6px';
+
+                const toggleBtn = document.createElement('button');
+                toggleBtn.className = rule.enabled ? 'mini-btn' : 'mini-btn secondary';
+                toggleBtn.textContent = rule.enabled ? 'ON' : 'OFF';
+                toggleBtn.onclick = async () => {
+                    await fetch(`${API_BASE}/rules/${encodeURIComponent(rule.name)}/toggle`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ enabled: !rule.enabled }),
+                    });
+                    renderRulesDrawer();
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'mini-btn danger';
+                delBtn.textContent = 'DEL';
+                delBtn.onclick = async () => {
+                    await fetch(`${API_BASE}/rules/${encodeURIComponent(rule.name)}`, { method: 'DELETE' });
+                    renderRulesDrawer();
+                };
+                actions.append(toggleBtn, delBtn);
+                row.append(title, actions);
+
+                const meta = document.createElement('div');
+                meta.className = 'drawer-card-meta';
+                meta.textContent = `[P${rule.priority}] ${rule.description || ''}`;
+                card.append(row, meta);
+                drawerBody.appendChild(card);
+            }
+        } catch (e) {
+            const err = document.createElement('div');
+            err.className = 'drawer-card-meta';
+            err.textContent = `Failed to load rules: ${e.message}`;
+            drawerBody.appendChild(err);
+        }
+    }
+
+    async function renderStylesDrawer() {
+        drawerBody.innerHTML = '';
+        try {
+            const r = await fetch(`${API_BASE}/styles`);
+            const d = await r.json();
+            const styles = d.styles || [];
+            if (d.active) renderStyleBadge(d.active);
+            if (styles.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'drawer-card-meta';
+                empty.textContent = 'No output styles found under styles/*.md.';
+                drawerBody.appendChild(empty);
+                return;
+            }
+            for (const st of styles) {
+                const card = document.createElement('div');
+                card.className = 'drawer-card' + (st.active ? ' current' : '');
+                const row = document.createElement('div');
+                row.className = 'drawer-card-row';
+                const title = document.createElement('div');
+                title.className = 'drawer-card-title';
+                title.textContent = `${st.name} (${st.key})`;
+                const useBtn = document.createElement('button');
+                useBtn.className = st.active ? 'mini-btn' : 'mini-btn secondary';
+                useBtn.textContent = st.active ? 'ACTIVE' : 'USE';
+                useBtn.onclick = async () => {
+                    const res = await fetch(`${API_BASE}/styles`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ style: st.key }),
+                    });
+                    if (res.ok) {
+                        const sd = await res.json();
+                        renderStyleBadge(sd.active);
+                        addMessage(`STYLE :: switched output style to ${sd.style.name} (${sd.active})`, 'system');
+                        renderStylesDrawer();
+                    }
+                };
+                row.append(title, useBtn);
+
+                const desc = document.createElement('div');
+                desc.className = 'drawer-card-meta';
+                desc.textContent = st.description || '';
+                card.append(row, desc);
+                drawerBody.appendChild(card);
+            }
+        } catch (e) {
+            const err = document.createElement('div');
+            err.className = 'drawer-card-meta';
+            err.textContent = `Failed to load output styles: ${e.message}`;
+            drawerBody.appendChild(err);
+        }
+    }
+
+    // Health check + restore last browser session pointer if available
+    setActiveSessionId(conversationId);
     fetch(`${API_BASE}/health`)
         .then(r => r.json())
         .then(d => {
             statusDot.style.background = 'var(--accent)';
             statusLabel.textContent = 'ONLINE';
-            addMessage(`LINKED :: ${d.provider || 'agent'} // ${d.model || 'unknown'}`, 'system');
+            if (d.effort) renderEffortButtons(d.effort);
+            if (d.permission_mode) renderPermButtons(d.permission_mode);
+            if (d.output_style) renderStyleBadge(d.output_style);
+            addMessage(
+                `LINKED :: ${d.provider || 'agent'} // ${d.model || 'unknown'} [EFFORT=${(d.effort || 'low').toUpperCase()} | PERM=${(d.permission_mode || 'readonly').toUpperCase()} | STYLE=${d.output_style || 'mia-miao'} | AUTO-COMPACT=${Math.round((d.auto_compact_threshold || 0.92) * 100)}%]`,
+                'system'
+            );
+            refreshContextMeter();
         })
         .catch(() => {
             statusDot.style.background = 'var(--destructive)';
             statusDot.style.boxShadow = '0 0 5px var(--destructive)';
             statusLabel.textContent = 'OFFLINE';
-            addMessage('ERR :: cannot reach API — run: python -m app.main --api', 'system');
+            addMessage('ERR :: cannot reach API — run: uv run python agent.py --api', 'system');
         });
 
     userInput.focus();

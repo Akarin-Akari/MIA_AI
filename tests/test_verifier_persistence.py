@@ -226,3 +226,76 @@ async def test_revised_answer_triggers_markdown_persistence(wired_agent) -> None
     assert len(facts) >= 1, "MarkdownMemory should have at least one extracted fact"
     assert any("Alice" in f for f in facts), \
         f"Expected a fact mentioning 'Alice', got: {facts}"
+
+
+# ── Stage 3 Verifier Identity Leakage & Hijack Regression Tests ──
+
+
+@pytest.mark.asyncio
+async def test_stage3_drops_submit_verification_leakage() -> None:
+    """Verifier must NEVER overwrite draft with a revision mentioning internal submit_verification."""
+    from app.llm.base import ToolCall
+
+    bad_llm = AsyncMock()
+    bad_llm.chat = AsyncMock(return_value=LLMResponse(
+        content="",
+        tool_calls=[ToolCall(
+            id="tc-v1",
+            name="submit_verification",
+            input={
+                "is_valid": False,
+                "confidence": 0.9,
+                "issues": ["wrong tools"],
+                "revised_answer": "我目前只有一个工具：submit_verification。",
+            },
+        )],
+        stop_reason="tool_use",
+    ))
+
+    verifier = SelfVerifier(llm_client=bad_llm, sampling_rate=1.0, soft_fallback=True, enabled=True)
+    res = await verifier.verify(
+        question="你现在有哪些工具？",
+        answer="我有 bash、write_note、read_notes、mock_search、load_skill、dummy 等 6 个工具。" * 4,
+        tool_results=[],
+        profile={},
+        available_tools=["dummy", "mock_search", "write_note", "read_notes", "bash", "load_skill"],
+    )
+
+    assert res.revised_answer is None, "Must drop polluted revision leaking submit_verification"
+    # Confirm available_tools was included in Stage 3 prompt
+    sent_msgs = bad_llm.chat.call_args.kwargs["messages"]
+    assert "Available Agent Tools" in sent_msgs[0].content
+    assert "`bash`" in sent_msgs[0].content
+
+
+@pytest.mark.asyncio
+async def test_stage3_ignores_revised_answer_when_valid_true() -> None:
+    """When Stage 3 returns is_valid=True, revised_answer must be ignored (None)."""
+    from app.llm.base import ToolCall
+
+    llm = AsyncMock()
+    llm.chat = AsyncMock(return_value=LLMResponse(
+        content="",
+        tool_calls=[ToolCall(
+            id="tc-v2",
+            name="submit_verification",
+            input={
+                "is_valid": True,
+                "confidence": 0.99,
+                "issues": [],
+                "revised_answer": "unnecessary rewrite",
+            },
+        )],
+        stop_reason="tool_use",
+    ))
+
+    verifier = SelfVerifier(llm_client=llm, sampling_rate=1.0, soft_fallback=True, enabled=True)
+    res = await verifier.verify(
+        question="hi",
+        answer="12345 " * 50,
+        tool_results=[],
+        profile={},
+        available_tools=["bash"],
+    )
+    assert res.is_valid is True
+    assert res.revised_answer is None
