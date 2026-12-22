@@ -747,7 +747,7 @@ class MCPManager:
         server: str,
         tool_name: str,
         arguments: dict[str, Any] | None = None,
-        timeout: float = 45.0,
+        timeout: float | None = None,
     ) -> str:
         """Dispatch a tool call to a connected MCP server with helpful schema hints on error."""
         resolved_srv, clean_tool = self.resolve_tool_ref(server, tool_name)
@@ -790,6 +790,8 @@ class MCPManager:
                 f"Expected schema:\n{meta.format_for_llm()}"
             )
 
+        if timeout is None:
+            timeout = 120.0 if resolved_srv == "fast-context" else 45.0
         result = await conn.call_tool(meta.tool_name, arguments=args, timeout=timeout)
         if result.startswith("ERROR:"):
             # Attach compact schema hint on error to help the LLM self-correct in 1 step
